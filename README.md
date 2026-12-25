@@ -1,0 +1,51 @@
+# djc4omm v1
+
+**DJ Controller for One More Mix**（名前は仮）。[One More Mix](https://store.steampowered.com/app/3267760/One_More_Mix/) を遊ぶために自作した、皿1枚と4ボタンのUSBコントローラー。
+
+![djc4omm v1 の完成図](docs/images/hero.png)
+
+| | |
+|---|---|
+| 皿 | 直径150 mm。回すとマウスが左右に動く |
+| ボタン | 30 mm × 4個。キーボードの D・F・J・K |
+| 接続 | USB 1本。専用ドライバーは不要 |
+| 大きさ | 幅約166 × 奥行き約216 × 高さ約41 mm（ボタンの出っ張りとケーブルを除く） |
+| 費用 | 1台分で約8,300円（[内訳](docs/parts.md)） |
+| 印刷 | 9部品、約8時間33分、約300 g。サポートなし |
+| 状態 | 実機で動作確認済み（2026-12-25） |
+
+## 作り方
+
+1. [パーツと費用](docs/parts.md)：買うものと印刷するもの
+2. [配線](docs/wiring.md)：つなぎ方とはんだ付け
+3. [プログラム](firmware/README.md)：マイコンへの書き込みと調整
+4. [組み立て](docs/assembly.md)：6つの手順
+
+各部の寸法と、その寸法に決めた理由は[設計メモ](docs/design.md)にまとめてある。
+
+## パーツ名
+
+![部品の分解図と名前](docs/images/parts.png)
+
+## ファイル
+
+```
+models/v1/
+  djc4omm-v1.3mf   印刷用。Bambu Studio でそのまま開ける（5プレート）
+  stl/             部品ごとの STL
+  cad/             元の形（OpenSCAD）
+firmware/          マイコンに入れるプログラム
+docs/              説明と図
+tools/             STL・3MF・図を作り直すスクリプト
+```
+
+### 作り直し方
+
+寸法を変えるときは `models/v1/cad/` のファイルを編集し、次のコマンドを上から順に実行する。macOS、Bambu Studio、Node.js、uv を使う。
+
+```sh
+(cd tools && npm install && node export-stl.mjs)     # CAD → STL
+uv run --python 3.12 tools/build.py --bambu          # 部品どうしの干渉などを検査し、3MF を作る
+uv run --python 3.12 tools/figures.py                # 組み立て図と部品図
+python3 tools/wiring.py                              # 配線図（プログラムのピン設定と照合する）
+```

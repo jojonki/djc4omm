@@ -1,0 +1,10 @@
+# 採用しなかった試作・古い資料（手元にだけ残す）
+archive/
+
+node_modules/
+__pycache__/
+.DS_Store
+
+# 外部のスキル。skills-lock.json から npx skills install で復元できる
+.claude/skills/
+.yomiyasu/
