@@ -49,3 +49,7 @@ uv run --python 3.12 tools/build.py --bambu          # 部品どうしの干渉�
 uv run --python 3.12 tools/figures.py                # 組み立て図と部品図
 python3 tools/wiring.py                              # 配線図（プログラムのピン設定と照合する）
 ```
+
+## ライセンス
+
+プログラム、CAD、印刷データ、文書、図は [MIT License](LICENSE) で公開している。`firmware/lib/adafruit_hid` は Adafruit の著作物で、[同梱のライセンス](firmware/lib/adafruit_hid/LICENSE)（MIT）に従う。
