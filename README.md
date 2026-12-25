@@ -1,12 +1,17 @@
 # djc4omm v1
 
-**DJ Controller for One More Mix**（名前は仮）。[One More Mix](https://store.steampowered.com/app/3267760/One_More_Mix/) を遊ぶために自作した、皿1枚と4ボタンのUSBコントローラー。
+DJ体験型リズムゲーム [One More Mix](https://onemoremix.com/) の、**非公式**の自作コントローラーです。プラッター1枚と4ボタンを、USB 1本でPCにつなぎます。
+
+> [!IMPORTANT]
+> **これは非公式の個人制作物です。** One More Mix の開発元・販売元が提供または公認しているものではありません。
 
 ![djc4omm v1 の完成図](docs/images/hero.png)
 
+![上から見た図と寸法](docs/images/top.png)
+
 | | |
 |---|---|
-| 皿 | 直径150 mm。回すとマウスが左右に動く |
+| プラッター | 直径150 mm。回すとマウスが左右に動く |
 | ボタン | 30 mm × 4個。キーボードの D・F・J・K |
 | 接続 | USB 1本。専用ドライバーは不要 |
 | 大きさ | 幅約166 × 奥行き約216 × 高さ約41 mm（ボタンの出っ張りとケーブルを除く） |

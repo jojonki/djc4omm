@@ -1,5 +1,5 @@
 # djc4omm v1  CircuitPython / Raspberry Pi Pico 2 + AS5600
-# 皿の回転 → マウスの左右移動、ボタン4個 → キーボード
+# プラッターの回転 → マウスの左右移動、ボタン4個 → キーボード
 import time
 
 import board
@@ -14,7 +14,7 @@ from adafruit_hid.mouse import Mouse
 
 # ---- 設定 ----
 KEYS = (Keycode.D, Keycode.F, Keycode.J, Keycode.K)  # ボタンのキー。左から順
-MOUSE_PER_TURN = 2400  # 皿1回転で動く量。左右が逆ならマイナスにする
+MOUSE_PER_TURN = 2400  # プラッター1回転で動く量。左右が逆ならマイナスにする
 DEADBAND = 2  # 静止中のふらつきを無視する幅（1 = 約0.09度）。勝手に動くなら増やす
 
 # ---- 配線 ----
@@ -85,7 +85,7 @@ while True:
         if event:
             print("SW%d %s" % (event.key_number + 1, "ON" if event.pressed else "OFF"))
 
-    # 皿
+    # プラッター
     now = time.monotonic()
     if now >= retry_at:
         angle, note = read_angle()

@@ -1,7 +1,7 @@
 // djc4omm v1 / ボタン側の部品とマイコン台 / mm
 // ボタン台は、スタンド(stand.scad)の手前(-Y)に2か所の爪で上から引っ掛ける。
 part = "button_base"; // [button_base, button_cover, mcu_base]
-R = 110;              // 皿の中心からボタンの中心まで
+R = 110;              // プラッターの中心からボタンの中心まで
 pitch = 42;           // ボタンの間隔
 button_hole = 30.2;   // QANBA Gravity KS 30 mm に実物でぴったり
 panel_t = 3;          // パネルの厚み（ボタンのツメで挟む部分）
@@ -23,7 +23,7 @@ module band(h) {
              for (i=[40:-1:-40]) (R-h)*[sin(a*i/40), -cos(a*i/40)]]);
     for (s=[-1,1]) rotate(s*a) translate([0,-R]) circle(r=h);
 }
-// 配線を皿の下へ通す切り欠き
+// 配線をプラッターの下へ通す切り欠き
 module wire_gap(z0, z1) {
     translate([0,0,z0]) linear_extrude(z1-z0)
         polygon(concat([for (i=[-10:10]) 82*[sin(1.6*i), -cos(1.6*i)]], [for (i=[10:-1:-10]) 98*[sin(1.6*i), -cos(1.6*i)]]));

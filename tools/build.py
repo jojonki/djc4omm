@@ -16,9 +16,9 @@ from manifold3d import Manifold, Mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 V1 = ROOT / "models/v1"
-NAMES = {"platter": "皿", "grip_plate": "溝プレート", "platter_base": "皿受け", "ring": "リング", "nut": "ナット",
+NAMES = {"platter": "プラッター", "grip_plate": "溝プレート", "platter_base": "プラッター受け", "ring": "リング", "nut": "ナット",
          "stand": "スタンド", "button_base": "ボタン台", "button_cover": "ボタンカバー", "mcu_base": "マイコン台"}
-PLATES = [("皿・リング・ナット", ["platter", "ring", "nut"]), ("皿受け", ["platter_base"]), ("溝プレート", ["grip_plate"]),
+PLATES = [("プラッター・リング・ナット", ["platter", "ring", "nut"]), ("プラッター受け", ["platter_base"]), ("溝プレート", ["grip_plate"]),
           ("スタンド", ["stand"]), ("ボタン台・ボタンカバー・マイコン台", ["button_cover", "button_base", "mcu_base"])]
 rot = tm.transformations.rotation_matrix
 FLIP = rot(math.pi, [1, 0, 0])
@@ -108,7 +108,7 @@ def main():
     assert abs(gap - 1) < .02, gap
     assert overlap(up(parts["nut"].copy(), -1.5), parts["platter"]) > 20, "ナットのネジ山がかかっていない"
     top = parts["grip_plate"].bounds[1, 2]
-    print(f"磁石とチップの隙間 {gap:.2f}、皿の上面 {top:.2f}、ボタンの押す面 {TOP + 5.6:.2f}")
+    print(f"磁石とチップの隙間 {gap:.2f}、プラッターの上面 {top:.2f}、ボタンの押す面 {TOP + 5.6:.2f}")
     a = tm.util.concatenate(list(parts.values()))
     print("本体の幅・奥行き・高さ", a.extents.round(0), "印刷部品の体積", round(sum(m.volume for m in stl.values()) / 1000), "cm3")
     if "--bambu" in sys.argv:

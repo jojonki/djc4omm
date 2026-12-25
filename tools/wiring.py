@@ -91,7 +91,7 @@ K, CX, CY = 4.3, 440, 480
 X, Y = lambda x: CX + K * x, lambda y: CY - K * y
 pol = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
 xy = lambda pts: [(X(x), Y(y)) for x, y in pts]
-s += t(40, 50, "線の通り道", 28, w=700) + t(40, 82, "皿と皿受けを外して、上から見た図", 17, SUB)
+s += t(40, 50, "線の通り道", 28, w=700) + t(40, 82, "プラッターとプラッター受けを外して、上から見た図", 17, SUB)
 step = 2 * math.degrees(math.asin(21 / 110))
 arc = lambda r, a0, a1: [pol(r, a0 + (a1 - a0) * i / 24) for i in range(25)]
 band = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in xy(arc(110, -90 - 1.5 * step, -90 + 1.5 * step)))
@@ -120,7 +120,7 @@ print("一番遠いボタンまで", round(far), "mm")
 s += t(CX, CY + 8, "センサー", 20, a="middle", w=700) + t(CX, CY + 32, "基板", 20, a="middle", w=700)
 s += t(X(-14), Y(46), "センサーへ5本", 21, BLUE, "end", 700) + t(X(-14), Y(46) + 25, "長さ 約12 cm", 18, SUB, "end")
 s += t(X(4), Y(-44), "ボタンへ5本", 21, PURPLE, "end", 700) + t(X(4), Y(-44) + 25, "長さ 約25 cm", 18, SUB, "end")
-notes = ["・ボタンへの線は中央柱の外側を通し、スタンドの腕にテープで留める。", "・ナットは皿と一緒に回るので、線を近づけない。", "・ボタン台へは、正面の切り欠き（爪2つの間）から入れる。"]
+notes = ["・ボタンへの線は中央柱の外側を通し、スタンドの腕にテープで留める。", "・ナットはプラッターと一緒に回るので、線を近づけない。", "・ボタン台へは、正面の切り欠き（爪2つの間）から入れる。"]
 s += "".join(t(60, 1090 + 32 * i, n, 20) for i, n in enumerate(notes))
 for name, x, y, w, h in (("wiring", 910, 5, 1050, 1130), ("wiring-solder", 1970, 5, 510, 900), ("wiring-route", 20, 5, 830, 1165)):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" font-family="Hiragino Sans"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff"/>{s}</svg>'
