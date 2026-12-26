@@ -200,11 +200,6 @@ ALL = lambda: unit() + part("溝プレート") + part("スタンド") + sensor()
     part("ボタン台") + part("ボタンカバー") + sum((button(k) for k in "DFJK"), [])
 
 
-def hero():
-    im, _ = render(ALL(), (1600, 1050), FRONT, 1.38)
-    save(im, "hero")
-
-
 def dimension(d, a, b, s, ext=()):
     """寸法線。ext は [(部品側の点, 寸法線側の点), ...] の補助線。"""
     for p, q in ext:
@@ -448,7 +443,7 @@ def bought():
     save(im, "bought-parts")
 
 
-FIGS = dict(hero=hero, top=top, parts=parts, section=section, step1=step1, step2=step2, step3=step3, step4=step4, step5=step5, step6=step6, printed=printed, bought=bought)
+FIGS = dict(top=top, parts=parts, section=section, step1=step1, step2=step2, step3=step3, step4=step4, step5=step5, step6=step6, printed=printed, bought=bought)
 if __name__ == "__main__":
     for n in sys.argv[1:] or FIGS:
         FIGS[n]()

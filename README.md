@@ -5,9 +5,13 @@ DJ体験型リズムゲーム [One More Mix](https://onemoremix.com/) の、**�
 > [!IMPORTANT]
 > **これは非公式の個人制作物です。** One More Mix の開発元・販売元が提供または公認しているものではありません。
 
-![djc4omm v1 の完成図](docs/images/hero.png)
+![djc4omm v1 の実物](docs/images/photo-hero.jpg)
 
 ![上から見た図と寸法](docs/images/top.png)
+
+プラッターを外すと、中は次のようになっている。右はプラッターを裏返したところ。
+
+![スタンド、マイコン、センサー基板、ボタンと、裏返したプラッター](docs/images/photo-inside.jpg)
 
 | | |
 |---|---|
