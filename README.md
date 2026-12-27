@@ -1,5 +1,7 @@
 # djc4omm v1
 
+日本語 | [English](README.en.md)
+
 DJ体験型リズムゲーム [One More Mix](https://onemoremix.com/) の、**非公式**の自作コントローラーです。プラッター1枚と4ボタンを、USB 1本でPCにつなぎます。
 
 > [!IMPORTANT]
@@ -58,6 +60,8 @@ uv run --python 3.12 tools/build.py --bambu          # 部品どうしの干渉�
 uv run --python 3.12 tools/figures.py                # 組み立て図と部品図
 python3 tools/wiring.py                              # 配線図（プログラムのピン設定と照合する）
 ```
+
+図のスクリプト2つは、`--en` を付けると英語の図を `docs/images/en/` に作る。英訳は `tools/en.py` にある。
 
 ## ライセンス
 

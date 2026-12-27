@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""配線図 docs/images/wiring*.png を生成する。usage: python3 tools/wiring.py
+"""配線図 docs/images/wiring*.png を生成する。usage: python3 tools/wiring.py [--en]
 
+--en を付けると、英語の図を docs/images/en/ に作る。
 つなぐ先は firmware/code.py のピン設定と照合する。
 """
 import math, pathlib, re, subprocess, tempfile
+import en
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-IMG = ROOT / "docs/images"
+IMG = ROOT / ("docs/images/en" if en.ON else "docs/images")
+IMG.mkdir(exist_ok=True)
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 INK, SUB = "#20242b", "#59637a"
 RED, BLACK, BLUE, YELLOW, PURPLE = "#d23b3b", "#30343c", "#2c78d4", "#c98a00", "#7d4fd1"
@@ -27,7 +30,7 @@ COLOR = {"VCC": RED, "GND": BLACK, "DIR": BLACK, "SDA": BLUE, "SCL": YELLOW}
 
 
 def t(x, y, s, z=20, c=INK, a="start", w=400):
-    return f'<text x="{x:.0f}" y="{y:.0f}" font-size="{z}" fill="{c}" text-anchor="{a}" font-weight="{w}">{s}</text>'
+    return f'<text x="{x:.0f}" y="{y:.0f}" font-size="{z}" fill="{c}" text-anchor="{a}" font-weight="{w}">{en.tr(s)}</text>'
 
 
 def wire(pts, c, w=5):
@@ -85,6 +88,7 @@ for n in range(1, 41):
     if n in used:
         name, c = used[n]
         name = {"GND": "センサー GND", "DIR": "センサー DIR", "SDA": "センサー SDA", "SCL": "センサー SCL", "VCC": "VCC"}.get(name, name if n == COMMON else f"ボタン {name}")
+        name = en.tr(name)
         s += t(x + 32, y + 7, f"{n}　{name}", 19, c, "start", 700) if n <= 20 else t(x - 32, y + 7, f"{name}　{n}", 19, c, "end", 700)
 # ---- 1. 線の通り道 ----
 K, CX, CY = 4.3, 440, 480
@@ -129,4 +133,4 @@ for name, x, y, w, h in (("wiring", 910, 5, 1050, 1130), ("wiring-solder", 1970,
         p.write_text(f'<!doctype html><meta charset="utf-8"><body style="margin:0">{svg}')
         subprocess.run([CHROME, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1.5", f"--window-size={w},{h}",
                         f"--screenshot={IMG / name}.png", p.as_uri()], check=True, capture_output=True)
-    print(f"docs/images/{name}.png")
+    print((IMG / f"{name}.png").relative_to(ROOT))

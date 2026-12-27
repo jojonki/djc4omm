@@ -4,7 +4,8 @@
 # ///
 """models/v1/stl から、資料用の組み立て図・部品図（docs/images/）を作る。
 
-usage: uv run --python 3.12 tools/figures.py [図の名前...]
+usage: uv run --python 3.12 tools/figures.py [--en] [図の名前...]
+--en を付けると、英語の図を docs/images/en/ に作る。
 """
 from pathlib import Path
 import math, sys, tempfile
@@ -12,9 +13,11 @@ import numpy as np
 import pyvista as pv
 import trimesh as tm
 from PIL import Image, ImageChops, ImageDraw, ImageFont
+import en
 
 ROOT = Path(__file__).resolve().parents[1]
-STL, IMG = ROOT / "models/v1/stl", ROOT / "docs/images"
+STL, IMG = ROOT / "models/v1/stl", ROOT / ("docs/images/en" if en.ON else "docs/images")
+IMG.mkdir(exist_ok=True)
 H, TOP, R = 22.65, 34.5, 110          # プラッター受けの裏の高さ、ボタンカバーの上面、プラッターの中心からボタンまで
 Z, X = 12.8, 36.25                    # マイコン基板の下面の高さと、内側の端
 STEP = 2 * math.asin(21 / R)
@@ -150,6 +153,7 @@ def render(ms, size, cam, zoom=1.0, points=None, parallel=False, section=False):
 
 
 def text(d, xy, s, size=24, color=INK, bold=False, anchor="lm"):
+    s = en.tr(s)
     d.multiline_text(xy, s, font=font(size, bold), fill=color, anchor=anchor if "\n" not in s else anchor[0] + "a", spacing=8)
 
 
@@ -192,7 +196,7 @@ def save(im, name):
     x0, y0, x1, y1 = ImageChops.difference(im, Image.new("RGB", im.size, "white")).getbbox()  # 余白を切り詰める
     im = im.crop((max(x0 - 30, 0), max(y0 - 30, 0), min(x1 + 30, im.width), min(y1 + 30, im.height)))
     im.save(IMG / f"{name}.png", optimize=True)
-    print(f"docs/images/{name}.png", im.size)
+    print((IMG / f"{name}.png").relative_to(ROOT), im.size)
 
 
 FRONT = [(150, -430, 290), (0, -26, 14), (0, 0, 1)]
@@ -211,7 +215,7 @@ def dimension(d, a, b, s, ext=()):
     for p, v in ((a, u), (b, -u)):
         d.polygon([tuple(p), tuple(p + v * 18 + n * 7), tuple(p + v * 18 - n * 7)], fill=INK)
     x, y = (a + b) / 2
-    w = d.textlength(s, font=font(28, True)) / 2 + 12
+    w = d.textlength(en.tr(s), font=font(28, True)) / 2 + 12
     d.rounded_rectangle([x - w, y - 22, x + w, y + 22], 8, fill="white")
     text(d, (x, y), s, 28, INK, True, "mm")
 
@@ -388,7 +392,7 @@ def cards(name, items, cols, foot=None, h=330):
         text(d, (x + 28, y + h - 92), title, 25, color, True)
         text(d, (x + 28, y + h - (62 if "\n" in sub else 50)), sub, 18, SUB)
         if tag:
-            tw = d.textlength(tag, font=font(23, True)) + 28
+            tw = d.textlength(en.tr(tag), font=font(23, True)) + 28
             d.rounded_rectangle([x + w - 24 - tw, y + h - 112, x + w - 24, y + h - 72], 20, fill="#eef2f7")
             text(d, (x + w - 24 - tw / 2, y + h - 92), tag, 23, INK, True, "mm")
     if foot:

@@ -1,5 +1,7 @@
 # プログラム
 
+日本語 | [English](README.en.md)
+
 Raspberry Pi Pico 2 を、USBのマウス＋キーボードとして動かす。CircuitPython 11.0.1 で動作確認済み。
 
 | 操作 | PCへの入力 |
