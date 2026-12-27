@@ -11,7 +11,7 @@ An **unofficial**, homemade controller for the DJ rhythm game [One More Mix](htt
 
 ![Top view with dimensions](docs/images/en/top.png)
 
-This is what it looks like inside with the platter removed. On the right is the platter, upside down.
+This is what it looks like inside with the platter removed. On the right is the platter, upside down. The photo shows the earlier Pico 2 position; it now [fits inside the stand](docs/en/assembly.md#3-attach-the-pico-2).
 
 ![Stand, Pico 2, sensor board and buttons, with the platter upside down](docs/images/photo-inside.jpg)
 
@@ -20,10 +20,10 @@ This is what it looks like inside with the platter removed. On the right is the 
 | Platter | 150 mm in diameter. Spinning it moves the mouse left and right |
 | Buttons | 30 mm × 4. They act as the D, F, J and K keys |
 | Connection | One USB cable. No special driver needed |
-| Size | About 166 (W) × 216 (D) × 41 (H) mm, not counting the cable |
+| Size | About 166 (W) × 215 (D) × 41 (H) mm, not counting the cable |
 | Cost | About ¥8,300 per unit in Japan ([breakdown](docs/en/parts.md)) |
-| Printing | 9 parts, about 8 h 33 min, about 300 g. No supports |
-| Status | Built and confirmed working (2026-12-25) |
+| Printing | 13 pieces of 10 kinds, about 8 h 52 min, about 300 g. No supports |
+| Status | Built and confirmed working (2026-12-25). The new MCU base and the cable holders were added on 2026-12-27 and have not been printed yet |
 
 ## How to build it
 
@@ -42,7 +42,7 @@ The dimensions, and the reasons behind them, are in the [design notes](docs/en/d
 
 ```
 models/v1/
-  djc4omm-v1.3mf   Print file. Opens directly in Bambu Studio (5 plates)
+  djc4omm-v1.3mf   Print file. Opens directly in Bambu Studio (6 plates)
   stl/             STL for each part
   cad/             Source models (OpenSCAD)
 firmware/          Program for the Pico 2

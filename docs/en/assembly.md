@@ -51,10 +51,13 @@ Only the platter, nut, magnet and inner races of the bearings turn. The outer ra
 
 1. Solder the five sensor wires and five button wires (about 25 cm long) to the Pico 2.
 2. Keep the Pico 2 face up. Tilt the USB end under the tabs of the MCU base, then press the other end down.
-3. Lead the wires out through the gaps on the left and right of the end opposite the USB port, toward the center of the stand.
-4. Hook the clip of the MCU base over the back-right part of the stand's outer rim, from above. It also fits at the back left, left and right.
+3. Lead the five sensor wires out through the notch in the side of the MCU base. Fold any slack under the board.
+4. Lead the button wires out through the gaps on the left and right of the end opposite the USB port.
+5. With the USB port facing the back, clip the MCU base over the two right-hand arms of the stand, from above. The board and the USB plug both stay inside the stand's outer rim.
 
-![The real Pico 2 in place](../images/photo-mcu.jpg)
+This photo shows the earlier MCU base. The Pico 2 now sits in a different position and direction.
+
+![The real Pico 2 in the earlier MCU base](../images/photo-mcu.jpg)
 
 ## 4. Attach the buttons
 
@@ -63,7 +66,12 @@ Only the platter, nut, magnet and inner races of the bearings turn. The outer ra
 1. Hook the two clips of the button base over the front of the stand's outer rim, from above.
 2. Push the four buttons into the holes of the button cover from above.
 3. Route the button wires as shown in [Wire routing](wiring.md#wire-routing) and solder them to the button terminals.
-4. Fit the button cover over the rim of the button base.
+4. Tidy the wires with the cable holders (see below). Put any slack inside the button cover.
+5. Fit the button cover over the rim of the button base.
+
+![Clipping the cable holders onto the stand and snapping the wires in](../images/en/cable-holder.png)
+
+Plug the USB cable into the Pico 2 first, then press it into the slot of the cable holder. The slot is made for cables 3.5–4.5 mm thick. If your cable is too stiff to bend, skip the holder and run it straight out of the back.
 
 Test it now. Plug in the USB cable, press the buttons and check that D, F, J and K are typed (see [Firmware](../../firmware/README.en.md)).
 

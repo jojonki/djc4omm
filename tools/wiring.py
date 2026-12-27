@@ -108,13 +108,26 @@ for i in range(6):
 for i in range(4):
     a, b = arc(23.25, 34 + 90 * i, 56 + 90 * i), arc(29.25, 56 + 90 * i, 34 + 90 * i)
     s += f'<path d="M{" L".join(f"{x:.1f} {y:.1f}" for x, y in xy(a + b))}Z" fill="#7c8796"/>'
-s += f'<g transform="translate({CX} {CY}) rotate(-60)"><rect x="{34.7 * K}" y="{-12.3 * K}" width="{53.9 * K}" height="{24.6 * K}" fill="#f0b429"/><rect x="{36.25 * K}" y="{-10.5 * K}" width="{51 * K}" height="{21 * K}" fill="#1d7a4c"/><rect x="{82 * K}" y="{-4 * K}" width="{6.5 * K}" height="{8 * K}" fill="#c9d2d8"/><rect x="{89 * K}" y="{-1.6 * K}" width="{20 * K}" height="{3.2 * K}" fill="{INK}"/></g>'
+poly = lambda pts, c: f'<path d="M{" L".join(f"{x:.1f} {y:.1f}" for x, y in xy(pts))}Z" fill="{c}"/>'
+turn = lambda a, pts: [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in pts]
+rect = lambda x0, x1, y0, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+for a in (-math.pi / 6, math.pi / 6):
+    s += poly(turn(a, rect(45, 64, -8.45, 8.45)), "#f0b429")
+s += poly(rect(36.7, 61.3, -26.9, 26.9), "#f0b429") + poly(rect(38.5, 59.5, -25.4, 25.6), "#1d7a4c") + poly(rect(45, 53, 20, 26.9), "#c9d2d8")
+hold = lambda a: poly(turn(math.radians(a), rect(66, 82, -3, 3)), "#e2574c")
+HOLD = (-40, -54, 74)      # ケーブルホルダーの角度。tools/build.py と同じ
+s += "".join(hold(a) for a in HOLD)
+usb = [(49, 27), (49, 52)]
+p3, h3 = pol(78.6, 74), (-math.sin(math.radians(74)), math.cos(math.radians(74)))
+c = [usb[1], (49, 68), (p3[0] - 16 * h3[0], p3[1] - 16 * h3[1]), p3]
+usb += [tuple(sum(k * q[i] for k, q in zip(((1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3), c)) for i in (0, 1)) for u in [n / 16 for n in range(1, 17)]]
+usb += [(p3[0] + 34 * h3[0], p3[1] + 34 * h3[1])]
+s += wire(xy(usb), INK, 15) + poly(rect(43.5, 54.5, 27.5, 45), INK)
 s += f'<rect x="{X(-11.6)}" y="{Y(11.6)}" width="{23.2 * K}" height="{23.2 * K}" rx="6" fill="#fff" stroke="{INK}" stroke-width="2"/>'
 btn = {k: pol(110, -90 + (i - 1.5) * step) for i, k in enumerate("DFJK")}
 s += "".join(dot(X(x), Y(y), 15 * K, "#f08a45") + t(X(x), Y(y) + 12, k, 34, "#fff", "middle", 700) for k, (x, y) in btn.items())
-out = pol(35, 74)
-s += wire(xy([out, pol(31, 80), pol(20, 88), (0, 10)]), BLUE, 9)
-run = [pol(35, 46), pol(33, 30)] + arc(50, 8, -68) + [pol(70, -80), pol(93, -85)]
+s += wire(xy([(38, -8), (30, -7), (22, -3), (11, 0)]), BLUE, 9)
+run = [(57, -26), (58, -35)] + arc(71, -38, -76) + [pol(80, -81), pol(93, -84)]
 s += wire(xy(run), PURPLE, 9)
 s += wire(xy(arc(93, -90 - 1.42 * step, -90 + 1.42 * step)), PURPLE, 6)
 length = sum(math.dist(p, q) for p, q in zip(run, run[1:]))
@@ -122,9 +135,10 @@ far = length + math.radians(1.42 * step + 5) * 93 + 17
 assert far < 230, far
 print("一番遠いボタンまで", round(far), "mm")
 s += t(CX, CY + 8, "センサー", 20, a="middle", w=700) + t(CX, CY + 32, "基板", 20, a="middle", w=700)
-s += t(X(-14), Y(46), "センサーへ5本", 21, BLUE, "end", 700) + t(X(-14), Y(46) + 25, "長さ 約12 cm", 18, SUB, "end")
-s += t(X(4), Y(-44), "ボタンへ5本", 21, PURPLE, "end", 700) + t(X(4), Y(-44) + 25, "長さ 約25 cm", 18, SUB, "end")
-notes = ["・ボタンへの線は中央柱の外側を通し、スタンドの腕にテープで留める。", "・ナットはプラッターと一緒に回るので、線を近づけない。", "・ボタン台へは、正面の切り欠き（爪2つの間）から入れる。"]
+s += t(X(-47), Y(46), "センサーへ5本", 21, BLUE, "start", 700) + t(X(-47), Y(46) + 25, "長さ 約12 cm。余りは基板の下へ", 18, SUB)
+s += t(X(-52), Y(-44), "ボタンへ5本", 21, PURPLE, "start", 700) + t(X(-52), Y(-44) + 25, "長さ 約25 cm。余りはカバーの中へ", 18, SUB)
+s += t(X(71), Y(80), "ケーブルホルダー", 21, "#b5342a", "middle", 700) + t(X(71), Y(80) + 25, "赤い3か所", 18, SUB, "middle")
+notes = ["・ボタンへの線は、スタンドの輪に沿ってケーブルホルダー2個で留める。", "・ナットはプラッターと一緒に回るので、線を近づけない。", "・ボタン台へは、正面の切り欠き（爪2つの間）から入れる。"]
 s += "".join(t(60, 1090 + 32 * i, n, 20) for i, n in enumerate(notes))
 for name, x, y, w, h in (("wiring", 910, 5, 1050, 1130), ("wiring-solder", 1970, 5, 510, 900), ("wiring-route", 20, 5, 830, 1165)):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" font-family="Hiragino Sans"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff"/>{s}</svg>'

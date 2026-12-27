@@ -44,7 +44,7 @@ On the sensor board, run the wires out sideways. Pins pointing straight down wou
 
 <img src="../images/en/wiring-route.png" alt="Wire routing, seen from above the stand" width="560">
 
-This is the real unit, with the button cover removed and turned over.
+This is the real unit, with the button cover removed and turned over. It shows the earlier Pico 2 position, without cable holders.
 
 ![The real wiring, with the button cover upside down next to the stand](../images/photo-wiring.jpg)
 

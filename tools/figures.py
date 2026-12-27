@@ -19,16 +19,17 @@ ROOT = Path(__file__).resolve().parents[1]
 STL, IMG = ROOT / "models/v1/stl", ROOT / ("docs/images/en" if en.ON else "docs/images")
 IMG.mkdir(exist_ok=True)
 H, TOP, R = 22.65, 34.5, 110          # プラッター受けの裏の高さ、ボタンカバーの上面、プラッターの中心からボタンまで
-Z, X = 12.8, 36.25                    # マイコン基板の下面の高さと、内側の端
+Z, X = 14, 36.25                    # マイコン基板の下面の高さと、内側の端
 STEP = 2 * math.asin(21 / R)
 BTN = {k: (R * math.sin(a * STEP), -R * math.cos(a * STEP)) for k, a in zip("DFJK", (-1.5, -.5, .5, 1.5))}
 COL = dict(プラッター="#4a9fe0", 溝プレート="#e88e3c", プラッター受け="#dcc389", リング="#5cb56e", ナット="#9a78de", スタンド="#a9b3c0",
-           ボタン台="#45b89d", ボタンカバー="#d4668e", マイコン台="#f0b429")
+           ボタン台="#45b89d", ボタンカバー="#d4668e", マイコン台="#f0b429", ケーブルホルダー="#e2574c")
 TXT = dict(プラッター="#1f6fb2", 溝プレート="#b8610f", プラッター受け="#8f6d1c", リング="#2f7d43", ナット="#6a45b5", スタンド="#566273",
-           ボタン台="#1d7a66", ボタンカバー="#b03a66", マイコン台="#9a6b00")
+           ボタン台="#1d7a66", ボタンカバー="#b03a66", マイコン台="#9a6b00", ケーブルホルダー="#b5342a")
 INK, SUB = "#20242b", "#59637a"
 FILE = dict(プラッター="platter", 溝プレート="grip_plate", プラッター受け="platter_base", リング="ring", ナット="nut", スタンド="stand",
-            ボタン台="button_base", ボタンカバー="button_cover", マイコン台="mcu_base")
+            ボタン台="button_base", ボタンカバー="button_cover", マイコン台="mcu_base", ケーブルホルダー="cable_holder")
+HOLD = (-40, -54, 74)                 # ケーブルホルダーを付ける輪の上の角度。最後がUSB
 FONT = "/System/Library/Fonts/ヒラギノ角ゴシック W{}.ttc"
 
 
@@ -81,7 +82,7 @@ def pico(cable=False):
             x = X + 1.05 + i * 2.54
             out += [(box(x, x + .64, s * 8.9 - .32, s * 8.9 + .32, Z - 8.6, Z - 2.5), "#d9b13b"), (cyl(1.7, t, t + .7, x + .32, s * 8.9), "#d9dde3")]
     if cable:
-        out += [(box(X + 52.4, X + 68, -5.5, 5.5, t - 2.1, t + 4.9), "#30343c"), (box(X + 68, X + 95, -2, 2, t - .6, t + 3.4), "#30343c")]
+        out += [(box(X + 52.4, X + 68, -5.5, 5.5, t - 2.1, t + 4.9), "#30343c")]
     return out
 
 
@@ -96,8 +97,46 @@ def move(ms, d=(0, 0, 0), turn=0):
     return [(m.copy().apply_transform(r).apply_translation(d), c) for m, c in ms]
 
 
-def back(ms):
-    return move(ms, turn=60)  # マイコン台の位置（右奥）
+SIDE = tm.transformations.translation_matrix([49, -61.65, 0]) @ tm.transformations.rotation_matrix(math.pi / 2, [0, 0, 1])
+
+
+def side(ms, inv=False):
+    """マイコンを、マイコン台に載せた位置（スタンドの右）へ動かす。inv はその逆。"""
+    return [(m.copy().apply_transform(np.linalg.inv(SIDE) if inv else SIDE), c) for m, c in ms]
+
+
+def holder(angle):
+    (m, c), = part("ケーブルホルダー")
+    m.apply_transform([[1, 0, 0, 73.98], [0, 0, -1, 3], [0, 1, 0, 0], [0, 0, 0, 1]])
+    return move([(m, c)], turn=angle)
+
+
+def tubes(pts, d, color):
+    return [(tm.util.concatenate([tm.creation.cylinder(d / 2, segment=(a, b), sections=20) for a, b in zip(pts, pts[1:])] +
+                                 [tm.creation.icosphere(2, d / 2).apply_translation(q) for q in pts[1:-1]]), color)]
+
+
+def usb_path():
+    """プラグの後ろから、輪に付けたケーブルホルダーを通って外へ出る線。"""
+    a = math.radians(HOLD[2])
+    p = np.array([78.6 * math.cos(a), 78.6 * math.sin(a), 7.4])
+    t = np.array([-math.sin(a), math.cos(a), 0])
+    q = [np.array([49, 42, Z + 2.4]), np.array([49, 52, Z + 2.4])]
+    c = [q[1], q[1] + [0, 16, 0], p - t * 16, p]
+    q += [sum(k * v for k, v in zip(((1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3), c)) for u in np.linspace(.05, 1, 20)]
+    return q + [p + t * 12, p + t * 65]
+
+
+def thin_wires():
+    """マイコン台からボタンへの線の束（紫）と、センサーへの線の束（青）。"""
+    on = lambda a, z, r=71: [r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z]
+    run = [[57, -28, 9], [58, -34, 8], [57.5, -40, 7.4]] + [on(a, 7) for a in (-40, -44, -48, -52, -56)] + [on(a, 9.5) for a in (-62, -68, -74)] + [on(-79, 9), on(-81, 8, 80), on(-82, 7, 92)]
+    return tubes([np.array(q, float) for q in run], 3.6, "#7d4fd1") + tubes([np.array(q, float) for q in ([39, -8, 8], [32, -7, 6], [24, -3, 4.5], [11, 0, 4.5])], 2.8, "#2c78d4")
+
+
+def wired():
+    """マイコン、マイコン台、ケーブルホルダー3個、USBケーブル。"""
+    return part("マイコン台") + side(pico(True)) + sum((holder(a) for a in HOLD), []) + tubes(usb_path(), 4, "#30343c")
 
 
 def unit():
@@ -200,7 +239,7 @@ def save(im, name):
 
 
 FRONT = [(150, -430, 290), (0, -26, 14), (0, 0, 1)]
-ALL = lambda: unit() + part("溝プレート") + part("スタンド") + sensor() + back(part("マイコン台") + pico(True)) + \
+ALL = lambda: unit() + part("溝プレート") + part("スタンド") + sensor() + wired() + \
     part("ボタン台") + part("ボタンカバー") + sum((button(k) for k in "DFJK"), [])
 
 
@@ -222,14 +261,14 @@ def dimension(d, a, b, s, ext=()):
 
 def top():
     """上から見た図。寸法はモデルから測る。"""
-    body = tm.util.concatenate([(back(part(n)) if n == "マイコン台" else part(n))[0][0] for n in FILE])
+    body = tm.util.concatenate([part(n)[0][0] for n in FILE if n != "ケーブルホルダー"])
     (x0, y0, _), (x1, y1, z1) = body.bounds
     dia = lambda n: part(n)[0][0].extents[0]
     pr, br = dia("プラッター") / 2, dia("プラッター受け") / 2
     f, j = BTN["F"], BTN["J"]
     a30 = math.radians(-28)
     world = {"o": (0, 0), "u": (1, 1), "プラッター受け": (br * .975 * math.cos(a30), br * .975 * math.sin(a30)), "溝プレート": (66, 22),
-             "ボタン": (BTN["K"][0] + 15, BTN["K"][1] + 2), "ボタンカバー": (62, -112), "USBケーブル": (62, 107.4)} | {k: BTN[k] for k in "DFJK"}
+             "ボタン": (BTN["K"][0] + 15, BTN["K"][1] + 2), "ボタンカバー": (62, -112), "USBケーブル": (-26, 93.5)} | {k: BTN[k] for k in "DFJK"}
     a, at = render(ALL(), (1300, 1500), [(0, -10, 600), (0, -10, 0), (0, 1, 0)], 1.35, {k: (*q, 40) for k, q in world.items()}, parallel=True)
     dx, dy = 190, 0
     im, d = canvas(1900, 1760)
@@ -244,7 +283,7 @@ def top():
     dimension(d, P(-pr, 0), P(pr, 0), f"プラッター 直径{2 * pr:.0f} mm")
     for n in "DFJK":
         text(d, at[n], n, 40, "white", True, "mm")
-    labels(d, at, {"USBケーブル": ("R", "右奥から出る"), "溝プレート": ("R", f"プラッターの上に貼る。直径{dia('溝プレート'):.0f} mm"), "プラッター受け": ("R", f"直径{2 * br:.0f} mm"),
+    labels(d, at, {"USBケーブル": ("R", "奥から出る"), "溝プレート": ("R", f"プラッターの上に貼る。直径{dia('溝プレート'):.0f} mm"), "プラッター受け": ("R", f"直径{2 * br:.0f} mm"),
                    "ボタン": ("R", "30 mm × 4個"), "ボタンカバー": ("R", "")}, 0, P(x1 + 20, 0)[0], 1900, 70)
     text(d, P(x0, low - 14), f"高さは約{z1:.0f} mm。USBケーブルは寸法に含まない", 22, SUB)
     print(f"幅{x1 - x0:.1f} 奥行き{y1 - y0:.1f} 高さ{z1:.1f}")
@@ -252,34 +291,34 @@ def top():
 
 
 def parts():
-    im, d = canvas(2260, 1500)
+    im, d = canvas(2300, 1500)
     ex = {"溝プレート": 168, "プラッター": 138, "ベアリング上": 113, "プラッター受け": 92, "ベアリング下": 70, "リング": 50, "ナット": 37, "磁石": 27}
     ms = []
     for n, z in ex.items():
         ms += move({"ベアリング上": bearing(H + 3), "ベアリング下": bearing(H - 7), "磁石": magnet()}.get(n) or part(n), (0, 0, z * 1.25))
-    ms += move(sensor(), (0, 0, 24)) + part("スタンド") + move(part("マイコン台") + pico(), (12, 0, 14))
+    ms += move(sensor(), (0, 0, 24)) + part("スタンド") + move(part("マイコン台") + side(pico()), (46, 0, 14)) + move(holder(-40), (18, -14, 14))
     z = lambda n, h: h + ex[n] * 1.25
     pts = {"溝プレート": (72, -16, z("溝プレート", H + 18)), "プラッター": (72, -20, z("プラッター", H + 14)), "プラッター受け": (79, -20, z("プラッター受け", H + 2)), "リング": (23, -3, z("リング", H - 3)),
            "ナット": (12.6, -2, z("ナット", H - 10)), "ベアリング上": (-16, 0, z("ベアリング上", H + 6)), "ベアリング下": (-16, 0, z("ベアリング下", H - 4)), "磁石": (-2, 0, z("磁石", H - 11.5)),
-           "センサー基板": (-11.6, -4, 31), "スタンド": (-68, -36, 14), "マイコン": (X + 40, -10.5, Z + 14.5), "マイコン台": (X + 60, -12.3, 18)}
+           "センサー基板": (-11.6, -4, 31), "スタンド": (-68, -36, 14), "マイコン": (105.5, 6, Z + 15), "マイコン台": (107.3, -10, 20), "ケーブルホルダー": (81, -66, 20)}
     a, at = render(ms, (1000, 1400), [(110, -900, 330), (0, 0, 118), (0, 0, 1)], 1.5, pts)
     im.paste(a, (120, 80))
     at = {k: (x + 120, y + 80) for k, (x, y) in at.items()}
     labels(d, at, {"溝プレート": ("R", "プラッターの上に貼る滑り止め"), "プラッター": ("R", "手で回す円盤"), "プラッター受け": ("R", "回らない円盤"), "リング": ("R", "ベアリング下を囲む輪"), "ナット": ("R", "軸の先に下から締める"),
-                   "マイコン": ("R", "Raspberry Pi Pico 2"), "マイコン台": ("R", "爪でスタンドに付く"),
+                   "マイコン": ("R", "Raspberry Pi Pico 2"), "マイコン台": ("R", "爪でスタンドに付く"), "ケーブルホルダー": ("R", "線をまとめる。4個"),
                    "ベアリング上": ("L", "6804RS"), "ベアリング下": ("L", "6804RS"), "磁石": ("L", "直径4×厚み2 mm"), "センサー基板": ("L", "AS5600"), "スタンド": ("L", "全体を支える")}, 250, 1090, 2260)
     ms = part("ボタン台") + move(part("ボタンカバー"), (0, 0, 48)) + sum((move(button(k), (0, 0, 105)) for k in "DFJK"), [])
     kx, ky = BTN["K"]
     b, at = render(ms, (700, 900), [(80, -800, 430), (0, -96, 72), (0, 0, 1)], 1.72,
                    {"ボタン": (kx + 16, ky, TOP + 106), "ボタンカバー": (kx + 22.9, ky, 66), "ボタン台": (kx + 22, ky - 6, 1.5)})
-    im.paste(b, (1290, 560))
+    im.paste(b, (1310, 560))
     text(d, (1330, 520), "ボタン側", 32, INK, True)
-    labels(d, {k: (x + 1290, y + 560) for k, (x, y) in at.items()}, {"ボタン": ("R", "QANBA 30 mm × 4個"), "ボタンカバー": ("R", "ボタンをはめるふた"), "ボタン台": ("R", "スタンドにつなぐ底")}, 0, 2030, 2260)
+    labels(d, {k: (x + 1310, y + 560) for k, (x, y) in at.items()}, {"ボタン": ("R", "QANBA 30 mm × 4個"), "ボタンカバー": ("R", "ボタンをはめるふた"), "ボタン台": ("R", "スタンドにつなぐ底")}, 0, 2050, 2290)
     text(d, (30, 40), "プラッター側", 32, INK, True)
     text(d, (1330, 40), "組み立てた状態", 32, INK, True)
     c, _ = render(ALL(), (640, 380), FRONT, 1.36)
     im.paste(c, (1420, 80))
-    text(d, (30, 1470), "色付きの名前：3Dプリントする9部品　　黒い名前：買う部品", 20, SUB)
+    text(d, (30, 1470), "色付きの名前：3Dプリントする10種類　　黒い名前：買う部品", 20, SUB)
     save(im, "parts")
 
 
@@ -328,24 +367,25 @@ def step3():
     cam = [(170, -120, 120), (62, 0, 6), (0, 0, 1)]
     tilt = tm.transformations.rotation_matrix(math.radians(12), [0, 1, 0], [X + 51, 0, Z])
     p = [(m.copy().apply_transform(tilt), c) for m, c in pico()]
-    a, at = render(part("マイコン台") + p, (760, 620), cam, 1.4, {"u": (X + 52, 0, Z + 3), "i0": (X + 9, 0, Z + 30), "i1": (X + 9, 0, Z + 15)})
-    b, bt = render(part("スタンド") + sensor() + move(back(part("マイコン台") + pico()), (0, 0, 30)), (900, 760), [(150, -300, 330), (6, 0, 8), (0, 0, 1)], 1.25,
-                   {"a": (31, 54, 42), "b": (31, 54, 16)})
+    a, at = render(side(part("マイコン台"), True) + p, (760, 620), cam, 1.4, {"u": (X + 52, 0, Z + 3), "i0": (X + 9, 0, Z + 30), "i1": (X + 9, 0, Z + 15)})
+    b, bt = render(part("スタンド") + sensor() + move(part("マイコン台") + side(pico()), (0, 0, 30)), (900, 760), [(150, -300, 330), (6, 0, 8), (0, 0, 1)], 1.25,
+                   {"a": (49, 0, 74), "b": (49, 0, 50), "USB": (49, 27, 46)})
     im, d = canvas(1700, 800)
     im.paste(a, (0, 150))
     im.paste(b, (800, 40))
     text(d, (30, 40), "1. マイコンをはめる", 30, INK, True)
     text(d, (30, 84), "USB側を押さえの下へ斜めに入れ、反対側を押し下げる", 20, SUB)
     text(d, (830, 40), "2. スタンドに引っ掛ける", 30, INK, True)
-    text(d, (830, 84), "右奥の外柱2本の間へ、上から。USBは外向き", 20, SUB)
+    text(d, (830, 84), "右の腕2本をまたぐように、上から。USBは奥向き", 20, SUB)
     arrow(d, (at["i0"][0], at["i0"][1] + 150), (at["i1"][0], at["i1"][1] + 150))
     text(d, (at["u"][0] + 40, at["u"][1] + 150), "USB", 24, INK, True)
-    arrow(d, (bt["a"][0] + 800, bt["a"][1] - 60), (bt["b"][0] + 800, bt["b"][1] - 40))
+    arrow(d, (bt["a"][0] + 800, bt["a"][1] + 40), (bt["b"][0] + 800, bt["b"][1] + 40))
+    text(d, (bt["USB"][0] + 818, bt["USB"][1] + 10), "USB", 24, INK, True)
     save(im, "step3-mcu")
 
 
 def step4():
-    ms = part("スタンド") + sensor() + back(part("マイコン台") + pico()) + part("ボタン台") + move(part("ボタンカバー"), (0, 0, 42)) + sum((move(button(k), (0, 0, 88)) for k in "DFJK"), [])
+    ms = part("スタンド") + sensor() + part("マイコン台") + side(pico()) + holder(HOLD[0]) + holder(HOLD[1]) + part("ボタン台") + move(part("ボタンカバー"), (0, 0, 42)) + sum((move(button(k), (0, 0, 88)) for k in "DFJK"), [])
     x, y = BTN["K"]
     x2, y2 = BTN["D"]
     a, at = render(ms, (1150, 1000), [(110, -520, 330), (0, -40, 48), (0, 0, 1)], 1.35,
@@ -359,8 +399,42 @@ def step4():
     save(im, "step4-buttons")
 
 
+def cable_holder():
+    """ケーブルホルダーの使い方。左は付ける位置、右は正面から見た断面。"""
+    b, bt = render(part("スタンド") + sensor() + part("ボタン台") + wired() + thin_wires(), (1000, 900), [(40, -250, 400), (6, -30, 0), (0, 0, 1)], 1.0,
+                   {i: (74 * math.cos(math.radians(q)), 74 * math.sin(math.radians(q)), 9) for i, q in enumerate(HOLD)})
+    m, c = part("ケーブルホルダー")[0]
+    m.apply_transform([[1, 0, 0, 0], [0, 0, -1, 3], [0, 1, 0, 0], [0, 0, 0, 1]])
+    up = tm.transformations.rotation_matrix(math.pi / 2, [1, 0, 0])
+    rod = lambda dia, x, z, k: (cyl(dia, -4, 4).apply_transform(up).apply_translation([x, 0, z]), k)
+    ms = [(m, c), (box(-6, 6, -5, 5, 0, 3), COL["スタンド"]), rod(4, 4.55, 7.1, "#30343c"), rod(1.3, .8, 13.6, "#7d4fd1")]
+    ms += [rod(1.3, x, z, "#7d4fd1") for x, z in ((-6.1, 5.8), (-4.7, 5.8), (-3.3, 5.8), (-1.9, 5.8), (-.5, 5.8), (-5.4, 7.1), (-4, 7.1), (-2.6, 7.1))]
+    a, at = render(ms, (700, 640), [(0, -60, 7), (0, 0, 7), (0, 0, 1)], 1.15,
+                   {"線": (-6.1, -4, 5.8), "ふた": (-3.5, -3, 10.6), "押": (.8, -4, 13.6), "USBケーブル": (4.55, -4, 7.1), "スタンド": (5, -5, 1.5)}, parallel=True)
+    im, d = canvas(2100, 1000)
+    im.paste(b, (0, 100))
+    im.paste(a, (1200, 210))
+    text(d, (30, 40), "1. スタンドの輪に付ける", 30, INK, True)
+    text(d, (30, 84), "爪で上から挟む。ボタンの線に2個、USBケーブルに1個。残り1個は予備", 20, SUB)
+    text(d, (1090, 40), "2. 線をはめる", 30, INK, True)
+    text(d, (1090, 84), "細い線は1本ずつ、しなるふたの先を押し下げて入れる", 20, SUB)
+    text(d, (1090, 114), "USBケーブルは溝へ、カチッと入るまで押し込む", 20, SUB)
+    P = lambda k: (at[k][0] + 1200, at[k][1] + 210)
+    for k, tx, an in (("ふた", 1190, "rm"), ("線", 1190, "rm"), ("USBケーブル", 1890, "lm"), ("スタンド", 1890, "lm")):
+        x, y = P(k)
+        d.line([(x, y), (tx + (10 if tx < 1500 else -10), y)], fill=INK, width=2)
+        d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=INK, outline="white")
+        text(d, (tx, y), {"線": "細い線"}.get(k, k), 24, INK, True, an)
+    x, y = P("押")
+    arrow(d, (x, y - 110), (x, y - 24))
+    for i, (x, y) in bt.items():
+        y += 100
+        d.ellipse([x - 44, y - 44, x + 44, y + 44], outline=TXT["ケーブルホルダー"], width=5)
+    save(im, "cable-holder")
+
+
 def step5():
-    ms = part("スタンド") + sensor() + back(part("マイコン台") + pico(True)) + part("ボタン台") + part("ボタンカバー") + sum((button(k) for k in "DFJK"), []) + move(unit(), (0, 0, 62))
+    ms = part("スタンド") + sensor() + wired() + part("ボタン台") + part("ボタンカバー") + sum((button(k) for k in "DFJK"), []) + move(unit(), (0, 0, 62))
     a, at = render(ms, (1150, 900), [(120, -480, 210), (0, -26, 48), (0, 0, 1)], 1.3, {"プラッター": (71, -22, H + 76), "プラッター受け": (79, -20, H + 64), "中央柱": (-21, -19, H - 2), "p0": (-52, -20, 78), "p1": (-52, -20, 44)})
     im, d = canvas(1500, 900)
     im.paste(a, (0, 0))
@@ -403,14 +477,14 @@ def cards(name, items, cols, foot=None, h=330):
 def printed():
     v = lambda t, k=1: [(t[0] + 120 * k, t[1] - 300 * k, t[2] + 250 * k), t, (0, 0, 1)]
     dim = {"プラッター": "直径150 mm", "溝プレート": "直径148・厚み1.2 mm", "プラッター受け": "直径164 mm", "リング": "外径46.4 mm（刻印あり）", "ナット": "外径26 mm", "スタンド": "直径160・高さ22.7 mm",
-           "ボタン台": "幅166 mm", "ボタンカバー": "幅166・高さ31.5 mm", "マイコン台": "54×25 mm"}
-    plate = {"プラッター": 1, "リング": 1, "ナット": 1, "プラッター受け": 2, "溝プレート": 3, "スタンド": 4, "ボタンカバー": 5, "ボタン台": 5, "マイコン台": 5}
+           "ボタン台": "幅166 mm", "ボタンカバー": "幅166・高さ31.5 mm", "マイコン台": "79×27 mm", "ケーブルホルダー": "16×13 mm × 4個"}
+    plate = {"プラッター": 1, "リング": 1, "ナット": 1, "プラッター受け": 2, "溝プレート": 3, "スタンド": 4, "ボタンカバー": 5, "ボタン台": 5, "マイコン台": 6, "ケーブルホルダー": 6}
     items = []
     for n in plate:
         ms = part(n)
         c = ms[0][0].bounds.mean(axis=0)
         k = max(ms[0][0].extents) / 165
-        items.append((ms, v(tuple(c), k), 1.45 if k < .5 else 1.62, n, dim[n], f"プレート{plate[n]}", TXT[n]))
+        items.append((ms, v(tuple(c), k), 1.15 if n == "ケーブルホルダー" else 1.45 if k < .5 else 1.55, n, dim[n], f"プレート{plate[n]}", TXT[n]))
     cards("printed-parts", items, 3, h=320)
 
 
@@ -447,7 +521,7 @@ def bought():
     save(im, "bought-parts")
 
 
-FIGS = dict(top=top, parts=parts, section=section, step1=step1, step2=step2, step3=step3, step4=step4, step5=step5, step6=step6, printed=printed, bought=bought)
+FIGS = dict(top=top, parts=parts, section=section, step1=step1, step2=step2, step3=step3, step4=step4, holder=cable_holder, step5=step5, step6=step6, printed=printed, bought=bought)
 if __name__ == "__main__":
     for n in sys.argv[1:] or FIGS:
         FIGS[n]()

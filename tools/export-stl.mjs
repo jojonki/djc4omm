@@ -7,7 +7,7 @@ const V1 = new URL('../models/v1/', import.meta.url);
 const PARTS = {
   platter: ['platter', 'grip_plate', 'platter_base', 'ring', 'nut'],
   stand: ['stand'],
-  buttons: ['button_base', 'button_cover', 'mcu_base'],
+  buttons: ['button_base', 'button_cover', 'mcu_base', 'cable_holder'],
 };
 for (const [file, parts] of Object.entries(PARTS)) {
   for (const part of parts) {

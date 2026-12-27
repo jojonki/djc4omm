@@ -33,9 +33,9 @@ Two parts are easy to get wrong:
 
 ## What to print
 
-![The 9 printed parts and their plate numbers](../images/en/printed-parts.png)
+![The 10 kinds of printed parts and their plate numbers](../images/en/printed-parts.png)
 
-All 9 parts are in [djc4omm-v1.3mf](../../models/v1/djc4omm-v1.3mf), arranged on 5 plates. The names inside the file are in Japanese.
+All 13 pieces (10 kinds) are in [djc4omm-v1.3mf](../../models/v1/djc4omm-v1.3mf), arranged on 6 plates. The names inside the file are in Japanese.
 
 | Plate | Parts | Name in the 3MF | Time | Filament |
 |---:|---|---|---:|---:|
@@ -43,8 +43,9 @@ All 9 parts are in [djc4omm-v1.3mf](../../models/v1/djc4omm-v1.3mf), arranged on
 | 2 | Platter base | プラッター受け | 2 h 5 min | 83 g |
 | 3 | Grip plate | 溝プレート | 58 min | 18 g |
 | 4 | Stand | スタンド | 1 h 34 min | 48 g |
-| 5 | Button cover, button base, MCU base | ボタンカバー、ボタン台、マイコン台 | 1 h 54 min | 70 g |
-| | Total | | about 8 h 33 min | 294 g |
+| 5 | Button cover, button base | ボタンカバー、ボタン台 | 1 h 40 min | 64 g |
+| 6 | MCU base, 4 cable holders | マイコン台、ケーブルホルダー | 33 min | 10 g |
+| | Total | | about 8 h 52 min | 297 g |
 
 Settings: Bambu Lab P1S, 0.4 mm nozzle, PLA, 0.2 mm layers, 4 walls, 5 top and 5 bottom layers, 20% infill, no supports.
 
