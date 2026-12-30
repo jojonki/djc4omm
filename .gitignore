@@ -1,6 +1,9 @@
 # 採用しなかった試作・古い資料（手元にだけ残す）
 archive/
 
+# 手元で見るために作るファイル（tools/render-v2.py --usdz など）
+output/
+
 node_modules/
 __pycache__/
 .DS_Store

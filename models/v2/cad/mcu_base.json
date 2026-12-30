@@ -1,0 +1,22 @@
+{"commands": [
+  {"command":"parameters.add","params":{"name":"pcb_w","expression":"88.9 mm"}},
+  {"command":"parameters.add","params":{"name":"pcb_l","expression":"52.1 mm"}},
+  {"command":"parameters.add","params":{"name":"pitch_x","expression":"78.7 mm"}},
+  {"command":"parameters.add","params":{"name":"pitch_y","expression":"35.5 mm"}},
+  {"command":"parameters.add","params":{"name":"floor_t","expression":"1.6 mm"}},
+  {"command":"parameters.add","params":{"name":"post_h","expression":"4.4 mm"}},
+  {"command":"parameters.add","params":{"name":"pilot","expression":"1.7 mm"}},
+  {"command":"solid.box","params":{"length":"pcb_w","width":"pcb_l","height":"floor_t","corner":["-pcb_w/2","-pcb_l/2",0],"name":"Footprint","body_name":"Cradle","operation":"new"}},
+  {"command":"solid.fillet","params":{"edges":[[-44.45,-26.05,0.8],[-44.45,26.05,0.8],[44.45,-26.05,0.8],[44.45,26.05,0.8]],"radius":5,"name":"Corner radii"}},
+  {"command":"solid.box","params":{"length":73,"width":35,"height":"floor_t+2","corner":[-36.5,-17.5,-1],"operation":"cut","name":"Solder clearance"}},
+  {"command":"solid.box","params":{"length":3,"width":4,"height":"floor_t+2","corner":[35.6,-10.89,-1],"operation":"cut","name":"Pin 20 clearance"}},
+  {"command":"solid.box","params":{"length":3,"width":4,"height":"floor_t+2","corner":[35.6,6.89,-1],"operation":"cut","name":"Pin 21 clearance"}},
+  {"command":"solid.cylinder","params":{"base":["pitch_x/2","pitch_y/2","floor_t"],"diameter":4.6,"height":"post_h","operation":"join","name":"Post RB"}},
+  {"command":"solid.hole","params":{"position":["pitch_x/2","pitch_y/2","floor_t+post_h"],"diameter":"pilot","depth":"post_h","name":"Pilot RB"}},
+  {"command":"solid.cylinder","params":{"base":["pitch_x/2","-pitch_y/2","floor_t"],"diameter":4.6,"height":"post_h","operation":"join","name":"Post RF"}},
+  {"command":"solid.hole","params":{"position":["pitch_x/2","-pitch_y/2","floor_t+post_h"],"diameter":"pilot","depth":"post_h","name":"Pilot RF"}},
+  {"command":"solid.cylinder","params":{"base":["-pitch_x/2","pitch_y/2","floor_t"],"diameter":4.6,"height":"post_h","operation":"join","name":"Post LB"}},
+  {"command":"solid.hole","params":{"position":["-pitch_x/2","pitch_y/2","floor_t+post_h"],"diameter":"pilot","depth":"post_h","name":"Pilot LB"}},
+  {"command":"solid.cylinder","params":{"base":["-pitch_x/2","-pitch_y/2","floor_t"],"diameter":4.6,"height":"post_h","operation":"join","name":"Post LF"}},
+  {"command":"solid.hole","params":{"position":["-pitch_x/2","-pitch_y/2","floor_t+post_h"],"diameter":"pilot","depth":"post_h","name":"Pilot LF"}}
+]}
